@@ -13,7 +13,10 @@ from app.api import auth, interviews, questions, analysis, face, reports
 async def lifespan(app: FastAPI):
     # Startup
     await create_tables()
-    os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
+    try:
+        os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
+    except OSError as exc:
+        print(f"[WARN] Could not create upload directory {settings.UPLOAD_DIR}: {exc}")
     print(f"[INFO] {settings.APP_NAME} started - DB tables created")
     yield
     # Shutdown
@@ -30,9 +33,19 @@ app = FastAPI(
 )
 
 # CORS
+cors_origins = [
+    origin.strip()
+    for origin in settings.FRONTEND_URL.split(",")
+    if origin.strip()
+]
+cors_origins.extend([
+    "https://mock-interview-kohl-psi.vercel.app",
+    "http://localhost:3000",
+    "http://localhost:5173",
+])
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.FRONTEND_URL, "http://localhost:3000", "http://localhost:5173"],
+    allow_origins=list(dict.fromkeys(cors_origins)),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

@@ -1,15 +1,17 @@
 import base64
 import io
-import numpy as np
 from typing import Optional
 
-# OpenCV import with fallback
+# OpenCV + NumPy import with fallback
 try:
+    import numpy as np
     import cv2
     OPENCV_AVAILABLE = True
 except ImportError:
+    np = None
+    cv2 = None
     OPENCV_AVAILABLE = False
-    print("OpenCV not available — face detection will use mock responses")
+    print("OpenCV/NumPy not available — face detection will use mock responses")
 
 
 def detect_faces_from_base64(image_b64: str) -> dict:
